@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Violet Johnson · SNF Paideia Archive</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF9F6',
+            ink: '#1F2421',
+            gridline: '#E5E2DC',
+            sage: '#2E4F41',
+            terracotta: '#B86B43',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1F2421;
+      background-image:
+        linear-gradient(to right, rgba(229, 226, 220, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(229, 226, 220, 0.35) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .artifact-card {
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .artifact-card:hover {
+      transform: translateY(-2px);
+      border-color: #2E4F41;
+      box-shadow: 0 8px 24px -8px rgba(31, 36, 33, 0.08);
+    }
+
+    .filter-btn.active {
+      background-color: #2E4F41;
+      color: #FAF9F6;
+      border-color: #2E4F41;
+    }
+
+    /* Modal transitions */
+    .modal-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .modal-panel {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+    }
+
+    /* Subtle fade-in for filtered items */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.35s ease forwards;
+    }
+
+    @media print {
+      header, .no-print, #artifact-modal {
+        display: none !important;
+      }
+      body {
+        background-image: none;
+        background-color: #FFFFFF;
+      }
+      .artifact-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-sage/15 selection:text-sage min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header / Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-paper/90 backdrop-blur-md border-b border-gridline">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#overview" class="flex items-center gap-2.5 group shrink-0">
+        <span class="w-2 h-2 rounded-full bg-sage group-hover:bg-terracotta transition-colors"></span>
+        <span class="font-serif text-base sm:text-lg font-medium tracking-tight text-ink">
+          Violet Johnson <span class="text-ink/40 font-normal mx-1">·</span> <span class="text-sage">SNF Paideia Archive</span>
+        </span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-xs font-mono uppercase tracking-wider text-ink/70">
+        <a href="#overview" class="hover:text-sage transition-colors">Overview</a>
+        <a href="#artifacts" class="hover:text-sage transition-colors">Artifacts</a>
+        <a href="#reflections" class="hover:text-sage transition-colors">Reflections</a>
+        <a href="#timeline" class="hover:text-sage transition-colors">Timeline</a>
+        <a href="#contact" class="hover:text-sage transition-colors">About / Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          onclick="window.print()"
+          class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono border border-gridline bg-white/80 hover:border-sage hover:text-sage rounded-full transition-colors cursor-pointer"
+          title="Print or save this portfolio as a PDF"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span class="hidden sm:inline">Print / PDF</span>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile Navigation Strip -->
+    <div class="md:hidden border-t border-gridline/70 px-4 py-2 flex items-center gap-5 overflow-x-auto text-[11px] font-mono uppercase tracking-wider text-ink/70">
+      <a href="#overview" class="shrink-0 hover:text-sage">Overview</a>
+      <a href="#artifacts" class="shrink-0 hover:text-sage">Artifacts</a>
+      <a href="#reflections" class="shrink-0 hover:text-sage">Reflections</a>
+      <a href="#timeline" class="shrink-0 hover:text-sage">Timeline</a>
+      <a href="#contact" class="shrink-0 hover:text-sage">Contact</a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- 01: Hero / Opening Statement -->
+    <section id="overview" class="pt-12 sm:pt-20 pb-14 border-b border-gridline">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+        <div class="lg:col-span-8">
+          <div class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-sage mb-5">
+            <span class="px-2 py-0.5 border border-sage/30 rounded bg-sage/5">01</span>
+            <span>University of Pennsylvania · B.A. Biochemistry &amp; M.S. Biotechnology</span>
+          </div>
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium leading-[1.12] tracking-tight text-ink mb-6">
+            Translating Science into <span class="italic text-sage">Civic Dialogue</span>
+          </h1>
+          <p class="text-base sm:text-lg text-ink/75 leading-relaxed max-w-2xl font-light">
+            A curated digital archive of my three years as an SNF Paideia Fellow at the University of Pennsylvania (2024–2027), bridging biopharmaceutical engineering, environmental remediation, and dialogue across difference.
+          </p>
+        </div>
+
+        <!-- Quick Notebook Metadata Panel -->
+        <div class="lg:col-span-4 bg-white/75 border border-gridline rounded-xl p-5 font-mono text-xs space-y-3">
+          <div class="flex justify-between items-center border-b border-gridline/80 pb-2">
+            <span class="text-ink/50 uppercase tracking-wider">Fellow</span>
+            <span class="text-ink font-medium">Violet Johnson</span>
+          </div>
+          <div class="flex justify-between items-center border-b border-gridline/80 pb-2">
+            <span class="text-ink/50 uppercase tracking-wider">Cohort</span>
+            <span class="text-ink">2024 – May 2027</span>
+          </div>
+          <div class="flex justify-between items-center border-b border-gridline/80 pb-2">
+            <span class="text-ink/50 uppercase tracking-wider">Archive Items</span>
+            <span class="text-sage font-medium" id="artifact-count-badge">08 Indexed Entries</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-ink/50 uppercase tracking-wider">Status</span>
+            <span class="inline-flex items-center gap-1.5 text-terracotta">
+              <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+              Living Archive
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Key / Legend: 4 Pillars & 4 Core Values -->
+      <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white/60 border border-gridline rounded-xl p-5">
+          <div class="font-mono text-[11px] uppercase tracking-widest text-ink/50 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sage"></span>
+            Four Paideia Pillars
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="px-3 py-2 rounded-lg bg-sage/5 border border-sage/20 text-sage font-medium text-center">Wellness</div>
+            <div class="px-3 py-2 rounded-lg bg-sage/5 border border-sage/20 text-sage font-medium text-center">Service</div>
+            <div class="px-3 py-2 rounded-lg bg-sage/5 border border-sage/20 text-sage font-medium text-center">Citizenship</div>
+            <div class="px-3 py-2 rounded-lg bg-sage/5 border border-sage/20 text-sage font-medium text-center">Dialogue</div>
+          </div>
+        </div>
+
+        <div class="bg-white/60 border border-gridline rounded-xl p-5">
+          <div class="font-mono text-[11px] uppercase tracking-widest text-ink/50 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+            Core Fellowship Values
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="px-3 py-2 rounded-lg bg-terracotta/5 border border-terracotta/25 text-terracotta font-medium text-center">Curiosity</div>
+            <div class="px-3 py-2 rounded-lg bg-terracotta/5 border border-terracotta/25 text-terracotta font-medium text-center">Community</div>
+            <div class="px-3 py-2 rounded-lg bg-terracotta/5 border border-terracotta/25 text-terracotta font-medium text-center">Humility</div>
+            <div class="px-3 py-2 rounded-lg bg-terracotta/5 border border-terracotta/25 text-terracotta font-medium text-center">Intentionality</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02: Filterable Portfolio Archive Grid -->
+    <section id="artifacts" class="py-16 border-b border-gridline">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <div class="font-mono text-[11px] uppercase tracking-widest text-sage mb-2 flex items-center gap-2">
+            <span class="px-2 py-0.5 border border-sage/30 rounded bg-sage/5">02</span>
+            <span>Indexed Portfolio Archive</span>
+          </div>
+          <h2 class="font-serif text-3xl sm:text-4xl font-medium text-ink">Selected Artifacts</h2>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="no-print flex flex-wrap gap-2" id="filter-container">
+          <button data-filter="All" class="filter-btn active px-3.5 py-1.5 rounded-full text-xs font-mono border border-gridline bg-white/80 text-ink/75 hover:border-sage transition-colors cursor-pointer">All</button>
+          <button data-filter="Fellows Community" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono border border-gridline bg-white/80 text-ink/75 hover:border-sage transition-colors cursor-pointer">Fellows Community</button>
+          <button data-filter="Beyond Penn" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono border border-gridline bg-white/80 text-ink/75 hover:border-sage transition-colors cursor-pointer">Beyond Penn</button>
+          <button data-filter="Dialogue Leadership" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono border border-gridline bg-white/80 text-ink/75 hover:border-sage transition-colors cursor-pointer">Dialogue Leadership</button>
+          <button data-filter="Academic Reflections" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono border border-gridline bg-white/80 text-ink/75 hover:border-sage transition-colors cursor-pointer">Academic Reflections</button>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="artifact-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Populated by JavaScript -->
+      </div>
+    </section>
+
+    <!-- 03: Reflections Synthesis Highlight -->
+    <section id="reflections" class="py-16 border-b border-gridline">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-4">
+          <div class="font-mono text-[11px] uppercase tracking-widest text-terracotta mb-2 flex items-center gap-2">
+            <span class="px-2 py-0.5 border border-terracotta/30 rounded bg-terracotta/5">03</span>
+            <span>Editorial Note</span>
+          </div>
+          <h2 class="font-serif text-3xl font-medium text-ink mb-4">On Craft &amp; Public Responsibility</h2>
+          <p class="text-sm text-ink/70 leading-relaxed">
+            This archive is intentionally structured like a laboratory notebook: organized, transparent about revision, and anchored in the belief that technical rigor and civic humility reinforce one another.
+          </p>
+        </div>
+        <div class="lg:col-span-8 bg-white/80 border border-gridline rounded-xl p-6 sm:p-8 space-y-4">
+          <blockquote class="font-serif italic text-xl sm:text-2xl text-ink leading-snug border-l-2 border-sage pl-5">
+            "Discovery in the lab matters only insofar as we build trustworthy pathways for access, remediation, and shared understanding beyond it."
+          </blockquote>
+          <p class="text-sm sm:text-base text-ink/75 leading-relaxed pt-2">
+            Across coursework, independent research in the McBride and Murakami labs, and manufacturing experience at Regeneron, my time in the SNF Paideia Program has reframed dialogue not as a shortcut to consensus, but as a disciplined practice of listening across expertise and lived experience. Clicking any artifact above opens its working draft, rubric alignment, and editable revision notes.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04: Fellowship Timeline -->
+    <section id="timeline" class="py-16 border-b border-gridline">
+      <div class="mb-12">
+        <div class="font-mono text-[11px] uppercase tracking-widest text-sage mb-2 flex items-center gap-2">
+          <span class="px-2 py-0.5 border border-sage/30 rounded bg-sage/5">04</span>
+          <span>Chronological Record</span>
+        </div>
+        <h2 class="font-serif text-3xl sm:text-4xl font-medium text-ink">Fellowship Timeline (2024–2027)</h2>
+      </div>
+
+      <div class="relative border-l border-gridline ml-3 sm:ml-4 space-y-10 pl-7 sm:pl-10">
+        <!-- 2024 -->
+        <div class="relative">
+          <span class="absolute -left-[34px] sm:-left-[47px] top-1.5 w-3 h-3 rounded-full bg-paper border-2 border-sage"></span>
+          <div class="font-mono text-xs text-sage font-medium uppercase tracking-wider mb-1">2024</div>
+          <h3 class="font-serif text-xl font-medium text-ink">Dialogic Leadership Institute &amp; Teaching Foundation</h3>
+          <p class="text-sm text-ink/70 leading-relaxed mt-1.5 max-w-2xl">
+            Completed foundational facilitation training led by Dr. Sarah Ropp focused on navigating non-consensus conversations and active listening. Began serving as a Chemistry Teaching Assistant, practicing clarity and patience in technical communication.
+          </p>
+        </div>
+
+        <!-- 2025 -->
+        <div class="relative">
+          <span class="absolute -left-[34px] sm:-left-[47px] top-1.5 w-3 h-3 rounded-full bg-paper border-2 border-sage"></span>
+          <div class="font-mono text-xs text-sage font-medium uppercase tracking-wider mb-1">2025</div>
+          <h3 class="font-serif text-xl font-medium text-ink">Murakami Lab · Public Trust in Biomedical Science</h3>
+          <p class="text-sm text-ink/70 leading-relaxed mt-1.5 max-w-2xl">
+            Led a mixed-methods study ($2,675 funding) examining how communities perceive biomedical research and where scientific communication breaks down between institutions and the public.
+          </p>
+        </div>
+
+        <!-- 2026 -->
+        <div class="relative">
+          <span class="absolute -left-[34px] sm:-left-[47px] top-1.5 w-3 h-3 rounded-full bg-paper border-2 border-terracotta"></span>
+          <div class="font-mono text-xs text-terracotta font-medium uppercase tracking-wider mb-1">2026</div>
+          <h3 class="font-serif text-xl font-medium text-ink">Biotech Practice, Remediation Thesis &amp; Dialogue Award</h3>
+          <p class="text-sm text-ink/70 leading-relaxed mt-1.5 max-w-2xl">
+            Contributed to Epitek and Penn Biotech Group; completed the Summer 2026 QC Analytical Chemist Manufacturing internship at Regeneron Pharmaceuticals (IOPS) in Rensselaer, NY. Advanced independent PFAS wastewater remediation thesis in the McBride Lab alongside the SNF Paideia Dialogue Award.
+          </p>
+        </div>
+
+        <!-- May 2027 -->
+        <div class="relative">
+          <span class="absolute -left-[34px] sm:-left-[47px] top-1.5 w-3 h-3 rounded-full bg-sage"></span>
+          <div class="font-mono text-xs text-sage font-medium uppercase tracking-wider mb-1">May 2027</div>
+          <h3 class="font-serif text-xl font-medium text-ink">Graduation &amp; Summative Portfolio</h3>
+          <p class="text-sm text-ink/70 leading-relaxed mt-1.5 max-w-2xl">
+            Completing B.A. in Biochemistry and M.S. in Biotechnology at the University of Pennsylvania. Finalizing the 5-page summative fellowship reflection essay and full SNF Paideia digital archive.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact / About Anchor -->
+    <section id="contact" class="py-14">
+      <div class="bg-white/70 border border-gridline rounded-xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div>
+          <div class="font-mono text-[11px] uppercase tracking-widest text-ink/50 mb-1">About / Contact</div>
+          <h3 class="font-serif text-2xl font-medium text-ink">Connect with Violet Johnson</h3>
+          <p class="text-sm text-ink/70 mt-1">
+            Open to conversations with SNF Paideia staff, fellow scholars, and collaborators in biopharmaceuticals and environmental remediation.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <a href="mailto:violetj@sas.upenn.edu" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-sage text-paper font-mono text-xs hover:bg-sage/90 transition-colors">
+            violetj@sas.upenn.edu
+          </a>
+          <button onclick="copyEmail()" id="copy-email-btn" class="no-print px-3.5 py-2.5 rounded-lg border border-gridline bg-paper text-ink/80 font-mono text-xs hover:border-sage hover:text-sage transition-colors cursor-pointer">
+            Copy Email
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-gridline bg-paper/80 py-8 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-ink/55">
+      <div>Compiled for the SNF Paideia Program · University of Pennsylvania · May 2027</div>
+      <div>
+        <a href="mailto:violetj@sas.upenn.edu" class="hover:text-sage transition-colors">violetj@sas.upenn.edu</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Artifact Modal Drawer -->
+  <div id="artifact-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <!-- Backdrop -->
+    <div id="modal-backdrop" class="modal-backdrop fixed inset-0 bg-ink/40 backdrop-blur-[2px] opacity-0"></div>
+
+    <!-- Panel -->
+    <div id="modal-panel" class="modal-panel relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-paper border border-gridline rounded-2xl shadow-2xl p-6 sm:p-8 opacity-0 translate-y-4">
+      <div class="flex items-start justify-between gap-4 border-b border-gridline pb-4 mb-5">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="modal-index" class="font-mono text-[11px] px-2 py-0.5 rounded bg-sage/10 text-sage border border-sage/20"></span>
+            <span id="modal-category" class="font-mono text-[11px] uppercase tracking-wider text-terracotta"></span>
+          </div>
+          <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl font-medium text-ink leading-tight"></h3>
+        </div>
+        <button id="modal-close" class="p-2 rounded-full border border-gridline hover:border-ink/40 text-ink/60 hover:text-ink transition-colors cursor-pointer shrink-0" aria-label="Close modal">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Summary -->
+      <div class="space-y-4 text-sm sm:text-base text-ink/80 leading-relaxed mb-6">
+        <p id="modal-summary"></p>
+        <p id="modal-details" class="text-sm text-ink/70 bg-white/80 border border-gridline rounded-lg p-4"></p>
+      </div>
+
+      <!-- Paideia Values & Rubric Alignment -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <div class="bg-white/60 border border-gridline rounded-lg p-3.5">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-ink/50 mb-2">Paideia Values Tagged</div>
+          <div id="modal-tags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="bg-white/60 border border-gridline rounded-lg p-3.5">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-ink/50 mb-1.5">Dr. Anderson Rubric Alignment</div>
+          <p id="modal-rubric" class="text-xs text-ink/75 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Editable Draft Notes & Document Link -->
+      <div class="border-t border-gridline pt-5 space-y-4">
+        <div>
+          <label for="modal-doc-link" class="block font-mono text-[11px] uppercase tracking-wider text-ink/60 mb-1.5">
+            Final Document Link (PDF / Google Doc)
+          </label>
+          <input
+            type="url"
+            id="modal-doc-link"
+            placeholder="https://docs.google.com/document/d/..."
+            class="w-full px-3.5 py-2 text-xs font-mono bg-white border border-gridline rounded-lg focus:outline-none focus:border-sage text-ink"
+          />
+        </div>
+
+        <div>
+          <label for="modal-note-input" class="block font-mono text-[11px] uppercase tracking-wider text-ink/60 mb-1.5">
+            Revise / Add Artifact Note (Saved locally in browser)
+          </label>
+          <textarea
+            id="modal-note-input"
+            rows="3"
+            placeholder="Draft revisions, feedback from peers or Dr. Anderson, or updates to this artifact..."
+            class="w-full px-3.5 py-2.5 text-sm bg-white border border-gridline rounded-lg focus:outline-none focus:border-sage text-ink resize-y"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <span id="save-status" class="font-mono text-[11px] text-sage opacity-0 transition-opacity">Saved to archive</span>
+          <button
+            id="save-artifact-btn"
+            class="px-4 py-2 rounded-lg bg-sage text-paper font-mono text-xs hover:bg-sage/90 transition-colors cursor-pointer"
+          >
+            Save Draft Note
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const artifactsData = [
+      {
+        id: 'art-01',
+        index: 'A-01',
+        category: 'Fellows Community',
+        date: '2024–2026',
+        title: 'All-Fellows Dinner',
+        excerpt: 'Reflection on building relationships across disciplines and embodying paideia outside the classroom.',
+        details: 'Documents informal conversations with peers from the humanities, social sciences, and engineering. Highlights how stepping outside departmental silos cultivates mutual curiosity and strengthens our shared sense of cohort belonging.',
+        tags: ['Community', 'Intentionality', 'Wellness'],
+        rubric: 'Demonstrates active engagement in the Fellows community and translates classroom principles into lived relational practice.'
+      },
+      {
+        id: 'art-02',
+        index: 'A-02',
+        category: 'Fellows Community',
+        date: 'Fall 2025',
+        title: 'Paideia Course Thanksgiving Potluck',
+        excerpt: 'Artifact reflecting shared meals, hospitality, and community intentionality.',
+        details: 'A reflective piece exploring the role of hospitality and shared food traditions in building trust among diverse peers. Connects everyday moments of gathering to the broader civic work of slowing down and listening well.',
+        tags: ['Community', 'Wellness', 'Intentionality'],
+        rubric: 'Illustrates intentional community building, hospitality, and holistic well-being within the SNF Paideia cohort.'
+      },
+      {
+        id: 'art-03',
+        index: 'A-03',
+        category: 'Beyond Penn',
+        date: 'Summer 2026',
+        title: 'Regeneron Pharmaceuticals (IOPS) Internship',
+        excerpt: 'QC Analytical Chemist Manufacturing internship in Rensselaer, NY optimizing a cGMP binding assay for SOP implementation.',
+        details: 'Funded in part via the SNF Paideia Internship Award. Optimized a cGMP binding assay, cutting runtime by 1.5 hours while maintaining 90–95% accuracy for SOP implementation—demonstrating how manufacturing efficiency supports reliable patient access.',
+        tags: ['Service', 'Curiosity', 'Citizenship'],
+        rubric: 'Connects off-campus professional practice directly to public impact, quality standards, and civic responsibility.'
+      },
+      {
+        id: 'art-04',
+        index: 'A-04',
+        category: 'Beyond Penn',
+        date: '2026',
+        title: 'PFAS Wastewater Remediation & Stakeholder Dialogue',
+        excerpt: 'Independent McBride Lab thesis paired with the SNF Paideia Dialogue Award uniting scientists, policymakers, and community leaders.',
+        details: 'Two-stage nanobubble-assisted foam fractionation with CTAB/NaCl and UV-C photocatalytic defluorination (collaborating with Murphy Pyankov). Paired with a stakeholder dialogue initiative bridging technical water remediation data with local policy and community priorities.',
+        tags: ['Dialogue', 'Service', 'Citizenship', 'Humility'],
+        rubric: 'Exemplary synthesis of rigorous scientific research and multi-stakeholder civic dialogue across difference.'
+      },
+      {
+        id: 'art-05',
+        index: 'A-05',
+        category: 'Academic Reflections',
+        date: '2025',
+        title: 'Reflection on My Choice of Major',
+        excerpt: "Connects C. Wright Mills' On Intellectual Craftsmanship (1959) with biochemistry, enzyme kinetics, and drug manufacturing access.",
+        details: 'Examines how technical disciplines carry ethical obligations. Argues that biopharmaceutical engineering and enzyme kinetics are inseparable from the civic question of why equitable drug manufacturing access matters as much as discovery.',
+        tags: ['Curiosity', 'Citizenship', 'Intentionality'],
+        rubric: 'Integrates academic inquiry with personal values and theoretical framing from C. Wright Mills.'
+      },
+      {
+        id: 'art-06',
+        index: 'A-06',
+        category: 'Academic Reflections',
+        date: 'May 2027',
+        title: 'Summative Fellowship Reflection Essay',
+        excerpt: '5-page synthesis ahead of May 2027 graduation reflecting on dialogue beyond consensus, humility, and growth across Penn.',
+        details: 'Synthesizes three years of lab work, Chemistry TA teaching, and leadership. Traces an evolving understanding of dialogue as an ongoing commitment to intellectual humility and listening rather than a quick path to consensus.',
+        tags: ['Dialogue', 'Humility', 'Curiosity', 'Community'],
+        rubric: 'Capstone synthesis demonstrating longitudinal growth, self-awareness, and an emerging vision post-graduation.'
+      },
+      {
+        id: 'art-07',
+        index: 'A-07',
+        category: 'Dialogue Leadership',
+        date: '2024',
+        title: 'Dialogic Leadership Institute (2024)',
+        excerpt: 'Training led by Dr. Sarah Ropp in facilitating dialogue across difference, active listening, and non-consensus conversations.',
+        details: 'Foundational institute equipping Fellows with structured facilitation methods, question-framing techniques, and emotional awareness to hold space for productive disagreement in academic and community settings.',
+        tags: ['Dialogue', 'Humility', 'Community'],
+        rubric: 'Establishes core competencies in dialogic leadership, facilitation, and empathetic listening.'
+      },
+      {
+        id: 'art-08',
+        index: 'A-08',
+        category: 'Academic Reflections',
+        date: '2025',
+        title: 'Public Trust in Biomedical Science',
+        excerpt: 'Murakami Lab mixed-methods study ($2,675 funding) exploring how communities perceive scientific research and communication gaps.',
+        details: 'Investigates public attitudes toward biomedical research through qualitative interviews and quantitative analysis. Identifies where jargon and institutional distance erode trust—and how transparent dialogue helps rebuild it.',
+        tags: ['Curiosity', 'Dialogue', 'Humility', 'Citizenship'],
+        rubric: 'Applies empirical research methods to examine a pressing civic challenge at the science-society interface.'
+      }
+    ];
+
+    const gridEl = document.getElementById('artifact-grid');
+    const countBadge = document.getElementById('artifact-count-badge');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    // Modal elements
+    const modal = document.getElementById('artifact-modal');
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    const modalPanel = document.getElementById('modal-panel');
+    const modalClose = document.getElementById('modal-close');
+    const modalIndex = document.getElementById('modal-index');
+    const modalCategory = document.getElementById('modal-category');
+    const modalTitle = document.getElementById('modal-title');
+    const modalSummary = document.getElementById('modal-summary');
+    const modalDetails = document.getElementById('modal-details');
+    const modalTags = document.getElementById('modal-tags');
+    const modalRubric = document.getElementById('modal-rubric');
+    const modalDocLink = document.getElementById('modal-doc-link');
+    const modalNoteInput = document.getElementById('modal-note-input');
+    const saveArtifactBtn = document.getElementById('save-artifact-btn');
+    const saveStatus = document.getElementById('save-status');
+
+    let currentArtifactId = null;
+
+    function getSavedMeta(id) {
+      try {
+        const raw = localStorage.getItem('paideia_archive_' + id);
+        return raw ? JSON.parse(raw) : { note: '', link: '' };
+      } catch (e) {
+        return { note: '', link: '' };
+      }
+    }
+
+    function renderCards(filter = 'All') {
+      const filtered = filter === 'All'
+        ? artifactsData
+        : artifactsData.filter(item => item.category === filter);
+
+      countBadge.textContent = `${String(filtered.length).padStart(2, '0')} Indexed ${filtered.length === 1 ? 'Entry' : 'Entries'}`;
+
+      gridEl.innerHTML = '';
+      filtered.forEach((item, i) => {
+        const saved = getSavedMeta(item.id);
+        const hasDraft = saved.note.trim().length > 0 || saved.link.trim().length > 0;
+
+        const card = document.createElement('article');
+        card.className = 'artifact-card animate-fade-up bg-white/80 border border-gridline rounded-xl p-6 flex flex-col justify-between cursor-pointer';
+        card.style.animationDelay = `${i * 40}ms`;
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `Open artifact: ${item.title}`);
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-sage/10 text-sage border border-sage/20">${item.index}</span>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-terracotta">${item.category}</span>
+              </div>
+              <span class="font-mono text-[11px] text-ink/45">${item.date}</span>
+            </div>
+            <h3 class="font-serif text-xl sm:text-2xl font-medium text-ink leading-snug mb-2.5">${item.title}</h3>
+            <p class="text-sm text-ink/70 leading-relaxed mb-5">${item.excerpt}</p>
+          </div>
+          <div class="flex items-center justify-between gap-3 pt-4 border-t border-gridline/80">
+            <div class="flex flex-wrap gap-1.5">
+              ${item.tags.map(tag => `<span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-paper border border-gridline text-ink/70">${tag}</span>`).join('')}
+            </div>
+            <span class="font-mono text-[11px] text-sage shrink-0 inline-flex items-center gap-1">
+              ${hasDraft ? '<span class="w-1.5 h-1.5 rounded-full bg-terracotta" title="Has saved draft note"></span>' : ''}
+              Open &rarr;
+            </span>
+          </div>
+        `;
+
+        card.addEventListener('click', () => openModal(item));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openModal(item);
+          }
+        });
+
+        gridEl.appendChild(card);
+      });
+    }
+
+    function openModal(item) {
+      currentArtifactId = item.id;
+      modalIndex.textContent = item.index;
+      modalCategory.textContent = item.category + ' · ' + item.date;
+      modalTitle.textContent = item.title;
+      modalSummary.textContent = item.excerpt;
+      modalDetails.textContent = item.details;
+      modalRubric.textContent = item.rubric;
+      modalTags.innerHTML = item.tags
+        .map(tag => `<span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-sage/5 border border-sage/20 text-sage">${tag}</span>`)
+        .join('');
+
+      const saved = getSavedMeta(item.id);
+      modalNoteInput.value = saved.note || '';
+      modalDocLink.value = saved.link || '';
+      saveStatus.classList.add('opacity-0');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      requestAnimationFrame(() => {
+        modalBackdrop.classList.remove('opacity-0');
+        modalPanel.classList.remove('opacity-0', 'translate-y-4');
+      });
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.add('opacity-0');
+      modalPanel.classList.add('opacity-0', 'translate-y-4');
+      document.body.style.overflow = '';
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 240);
+    }
+
+    saveArtifactBtn.addEventListener('click', () => {
+      if (!currentArtifactId) return;
+      try {
+        localStorage.setItem('paideia_archive_' + currentArtifactId, JSON.stringify({
+          note: modalNoteInput.value,
+          link: modalDocLink.value
+        }));
+      } catch (e) {
+        // Gracefully ignore storage errors in restricted environments
+      }
+      saveStatus.classList.remove('opacity-0');
+      const activeFilter = document.querySelector('.filter-btn.active')?.dataset.filter || 'All';
+      renderCards(activeFilter);
+      setTimeout(() => saveStatus.classList.add('opacity-0'), 2500);
+    });
+
+    modalClose.addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', closeModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderCards(btn.dataset.filter);
+      });
+    });
+
+    function copyEmail() {
+      const email = 'violetj@sas.upenn.edu';
+      const btn = document.getElementById('copy-email-btn');
+      const tempInput = document.createElement('input');
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Email'; }, 2000);
+      } catch (e) {
+        btn.textContent = 'violetj@sas.upenn.edu';
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Initial render
+    renderCards('All');
+  </script>
+</body>
+</html>
